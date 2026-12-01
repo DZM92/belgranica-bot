@@ -72,9 +72,7 @@ FUEL_PL_URL = "https://www.e-petrol.pl/notowania/rynek-krajowy/ceny-stacje-paliw
 FUEL_LT_URL = "https://www.pigiausidegalai.lt/"         # EUR (LEA)
 FUEL_LV_URL = "https://www.auto-abc.lv/degvielas-cenas"  # EUR
 FUEL_RU_URL = "https://www.petrolplus.ru/fuelindex/"    # RUB
-FUEL_SOURCE = ("Польша: e-petrol.pl · Литва: pigiausidegalai.lt (LEA) · "
-               "Латвия: auto-abc.lv · Россия: petrolplus.ru · "
-               "Беларусь: kramba.by · EUR: НБРБ/NBP")
+FUEL_SOURCE = "e-petrol.pl · pigiausidegalai.lt · auto-abc.lv · petrolplus.ru · kramba.by"
 
 # --- Праздники/выходные Польши (среда) ---
 HOLIDAYS_WEEKDAY = 2        # 0=пн … 2=ср
