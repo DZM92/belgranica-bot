@@ -15,8 +15,8 @@ import requests
 
 import config
 import theme
-from theme import (BLUE, MUTED, RED, TEAL, TEXT, canvas, fmt_dec, footer,
-                   header, panel, save_png, top_stripe, watermark)
+from theme import (BLUE, BORDER, MUTED, RED, TEAL, TEXT, canvas, fmt_dec,
+                   footer, header, panel, save_png, top_stripe, watermark)
 
 _UA = {"User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                       "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -164,21 +164,47 @@ _CARD_H = 104
 _GAP = 16
 
 
+# цветовые полосы флагов: список (цвет, начало, конец) по высоте
+_FLAGS = {
+    "Польша": [((255, 255, 255), 0.0, 0.5), ((220, 20, 56), 0.5, 1.0)],
+    "Литва": [((252, 185, 19), 0.0, 1 / 3), ((0, 106, 68), 1 / 3, 2 / 3),
+              ((193, 39, 45), 2 / 3, 1.0)],
+    "Латвия": [((158, 48, 57), 0.0, 0.4), ((245, 245, 245), 0.4, 0.6),
+               ((158, 48, 57), 0.6, 1.0)],
+    "Россия": [((255, 255, 255), 0.0, 1 / 3), ((0, 57, 166), 1 / 3, 2 / 3),
+               ((213, 43, 30), 2 / 3, 1.0)],
+    "Беларусь": [((210, 47, 2), 0.0, 0.62), ((0, 128, 85), 0.62, 1.0)],
+}
+
+
+def _flag(d, name, x, y, w=40, h=26):
+    bands = _FLAGS.get(name)
+    if not bands:
+        return
+    for col, a, b in bands:
+        y0 = y + round(h * a)
+        y1 = y + round(h * b) - 1
+        d.rectangle([x, y0, x + w, y1], fill=col)
+    d.rectangle([x, y, x + w, y + h - 1], outline=BORDER)
+
+
 def _bar_row(d, y, name, p95, pdt, max95, maxdt, cols):
     t1x, l1x, t2x, l2x = cols
+    tw = 230
     byrow = name == "Беларусь"
-    d.text((44, y), name, font=theme.font("reg", 26),
+    _flag(d, name, 44, y + 5)
+    d.text((96, y), name, font=theme.font("bold", 28),
            fill=TEAL if byrow else TEXT)
     for tx, lx, val, mx in ((t1x, l1x, p95, max95), (t2x, l2x, pdt, maxdt)):
-        panel(d, (tx, y + 6, tx + 268, y + 26), radius=10, fill=_TRACK,
+        panel(d, (tx, y + 6, tx + tw, y + 26), radius=10, fill=_TRACK,
               outline=None)
         if val is not None and val > 0:
-            bw = max(16, int(268 * min(1.0, val / mx)))
+            bw = max(16, int(tw * min(1.0, val / mx)))
             col = TEAL if byrow else (BLUE if name == "Польша" else _GREY)
             panel(d, (tx, y + 6, tx + bw, y + 26), radius=10, fill=col,
                   outline=None)
         txt = fmt_dec(val, 2) if val is not None else "—"
-        d.text((lx, y), txt, font=theme.font("bold" if byrow else "reg", 27),
+        d.text((lx, y), txt, font=theme.font("bold", 28),
                fill=TEAL if byrow else TEXT, anchor="ra")
 
 
@@ -220,7 +246,7 @@ def build_image(data, as_of, watermark_text, source):
     d.text((W - M, y + 6), "пересчёт по курсу НБРБ",
            font=theme.font("ital", 21), fill=MUTED, anchor="ra")
     y += 52
-    cols = (206, 560, 618, 1012)
+    cols = (258, 560, 628, 1012)
     d.text((cols[0], y), "АИ-95", font=theme.font("bold", 23), fill=MUTED)
     d.text((cols[2], y), "ДТ", font=theme.font("bold", 23), fill=MUTED)
     y += 36
