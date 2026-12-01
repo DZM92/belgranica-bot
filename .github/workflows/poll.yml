@@ -1,5 +1,7 @@
 name: poll
-# ahulny pytom kamand kožnyja 10 chvilin; zatchka adkazu da ~10 chv.
+# Long-poll loop: each run listens Telegram for ~5.5 hours (answers to
+# commands come in seconds). The */10-min cron keeps relaunching the loop
+# after it ends, so coverage is ~24/7. Offset persists via poll_state.json.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -12,6 +14,7 @@ concurrency:
 jobs:
   poll:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,8 +23,8 @@ jobs:
       - run: pip install --quiet -r requirements.txt
       - env:
           BELGRANICA_BOT_TOKEN: ${{ secrets.BELGRANICA_BOT_TOKEN }}
-        run: python cloud.py poll
-      - name: save offset
+        run: python cloud.py poll-live 330
+      - name: save offset (safety)
         run: |
           git config user.name "belgranica-bot"
           git config user.email "bot@users.noreply.github.com"
