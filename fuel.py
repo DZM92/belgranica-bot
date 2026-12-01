@@ -206,11 +206,13 @@ def build_image(data, as_of, watermark_text, source):
         panel(d, (cx, cy, cx + cw, cy + _CARD_H), radius=16)
         d.text((cx + 18, cy + 14), lab, font=theme.font("reg", 23),
                fill=MUTED)
-        d.text((cx + 18, cy + 44),
-               fmt_dec(val, 2) if val is not None else "—",
-               font=theme.font("bold", 38), fill=TEXT)
-        d.text((cx + 18, cy + 84), "BYN/л" if val is not None else "",
-               font=theme.font("reg", 19), fill=MUTED)
+        vtxt = fmt_dec(val, 2) if val is not None else "—"
+        vf = theme.font("bold", 38)
+        d.text((cx + 18, cy + 46), vtxt, font=vf, fill=TEXT)
+        if val is not None:
+            vw = d.textlength(vtxt, font=vf)
+            d.text((cx + 26 + vw, cy + 66), "BYN/л",
+                   font=theme.font("reg", 19), fill=MUTED)
     y += 2 * (_CARD_H + _GAP) + 18
 
     d.text((M, y), "АИ-95 и ДТ по странам, EUR за литр",
