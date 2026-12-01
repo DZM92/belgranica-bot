@@ -3,14 +3,14 @@ name: publish
 # 15:05 (18:00), 21:05 (00:00) shchodnia; 08:05 pned. (11:00 fuel,
 # tolka pa chetnykh ISO-nedelyakh); 14:05 sereda (17:00 holidays)
 on:
-  # schedule:  # PAUSED 01.12: free GHA cron never fired; uncomment to re-arm
-  # - cron: "5 3 * * *"
-  # - cron: "5 9 * * *"
-  # - cron: "5 12 * * *"
-  # - cron: "5 15 * * *"
-  # - cron: "5 21 * * *"
-  # - cron: "5 8 * * 1"
-  # - cron: "5 14 * * 3"
+  schedule:
+    - cron: "5 3 * * *"
+    - cron: "5 9 * * *"
+    - cron: "5 12 * * *"
+    - cron: "5 15 * * *"
+    - cron: "5 21 * * *"
+    - cron: "5 8 * * 1"
+    - cron: "5 14 * * 3"
   workflow_dispatch:
     inputs:
       kind:

@@ -3,8 +3,11 @@ name: poll
 # commands come in seconds). The */10-min cron keeps relaunching the loop
 # after it ends, so coverage is ~24/7. Offset persists via poll_state.json.
 on:
-  # schedule:  # PAUSED 01.12: free GHA cron never fired; uncomment to re-arm
-  # - cron: "*/10 * * * *"
+  push:
+    branches: [main]
+    paths: [poll_state.json]
+  schedule:
+    - cron: "*/10 * * * *"
   workflow_dispatch: {}
 permissions:
   contents: write

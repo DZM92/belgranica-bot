@@ -123,6 +123,7 @@ def _commit_push(msg: str = "poll offset [skip ci]") -> bool:
         _git("config", "user.name", "belgranica-bot")
         _git("config", "user.email", "bot@users.noreply.github.com")
         _git("add", "-f", "poll_state.json")
+        _git("add", "-f", "publish_state.json")
         if _git("diff", "--cached", "--quiet").returncode != 1:
             return False
         if _git("commit", "-m", msg).returncode != 0:
@@ -167,11 +168,24 @@ def cmd_poll() -> int:
 
 
 def cmd_poll_live(minutes: int) -> int:
-    """Непрерывный long-poll: ответы на команды за секунды, offset в git."""
+    """Непрерывный long-poll + публикация наступивших слотов.
+
+    Раз в ~4 минуты проверяет расписание и постит своё — так рубрики
+    выходят, даже если отдельный publish-cron GitHub опоздал/пропал.
+    Дедупликация: publish_state.json (коммитится в репозиторий).
+    """
     end = time.monotonic() + minutes * 60
     offset = _load_offset() or _bootstrap_offset()
     print("poll-live: старт,", minutes, "мин, offset", offset)
+    last_pub = 0.0
     while time.monotonic() < end:
+        if time.monotonic() - last_pub > 240:
+            last_pub = time.monotonic()
+            try:
+                cmd_publish_due()
+            except Exception as e:  # noqa: BLE001
+                print("publish-due error:", repr(e))
+            _commit_push("poll-live state [skip ci]")
         try:
             res = bot.tg("getUpdates",
                          {"offset": offset, "timeout": 50,
