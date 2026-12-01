@@ -1,11 +1,15 @@
 name: publish
-# cron B UTC = Minsk-3: 05:05,09:05,12:05,17:05 shhodnja 14:05 u seradu
+# cron v UTC = Minsk-3: 03:05 (06:00), 09:05 (12:00), 12:05 (15:00 rates),
+# 15:05 (18:00), 21:05 (00:00) shchodnia; 08:05 pned. (11:00 fuel,
+# tolka pa chetnykh ISO-nedelyakh); 14:05 sereda (17:00 holidays)
 on:
   schedule:
-    - cron: "5 5 * * *"
+    - cron: "5 3 * * *"
     - cron: "5 9 * * *"
     - cron: "5 12 * * *"
-    - cron: "5 17 * * *"
+    - cron: "5 15 * * *"
+    - cron: "5 21 * * *"
+    - cron: "5 8 * * 1"
     - cron: "5 14 * * 3"
   workflow_dispatch:
     inputs:

@@ -3,10 +3,11 @@
 Telegram-бот «Belgranica Queue Bot»
 
 Публикации в канал t.me/belgranica (время минское):
-  • 08:00 и 20:00 — инфографика очередей в зонах ожидания на границе РБ
-    (данные mon.declarant.by);
+  • 06:00, 12:00, 18:00 и 00:00 — инфографика очередей в зонах ожидания
+    на границе РБ (утром/днём светлая тема, вечером/ночью — тёмная);
   • 15:00 — инфографика курсов: EUR/PLN и USD/PLN (NBP), кросс EUR/USD,
-    биткойн (Coinbase/Binance), золото (NBP zł/г + gold-api $/унц).
+    биткойн (Coinbase/Binance), золото (NBP zł/г + gold-api $/унц);
+  • раз в 2 недели по понедельникам в 11:00 — топливо (РБ и соседи).
 
 Команды боту: /now — очередь сейчас; /kursy — курсы сейчас;
 /status — состояние; /help — справка.
@@ -135,8 +136,8 @@ def _post_photo(png: bytes, caption: str, trigger: str, note: str) -> str:
 def send_summary(trigger: str = "schedule") -> str:
     with send_lock:
         as_of = minsk_now()
-        # утро — светлая тема, вечер — тёмная
-        mode = "light" if 5 <= as_of.hour < 15 else "dark"
+        # 06:00 и 12:00 — светлая тема; 18:00 и 00:00 — тёмная
+        mode = "light" if 5 <= as_of.hour < 13 else "dark"
         zones = fetch_zones()
         png = queue_render.build_summary_image(
             zones, as_of, config.WATERMARK_TEXT, config.SOURCE_LABEL, mode=mode)
@@ -208,11 +209,15 @@ def slot_candidates(now: datetime, days_ahead: int = 2):
     for day_off in range(days_ahead + 1):
         day = (now + timedelta(days=day_off)).date()
         for kind, hours in (("queue", config.QUEUE_HOURS),
-                            ("rates", config.RATES_HOURS),
-                            ("fuel", config.FUEL_HOURS)):
+                            ("rates", config.RATES_HOURS)):
             for h in hours:
                 out.append((datetime.combine(day, dtime(h, config.SEND_MINUTE),
                                              tzinfo=TZ), kind))
+        if (day.weekday() == config.FUEL_WEEKDAY
+                and day.isocalendar()[1] % 2 == config.FUEL_WEEK_PARITY):
+            out.append((datetime.combine(
+                day, dtime(config.FUEL_HOUR, config.SEND_MINUTE),
+                tzinfo=TZ), "fuel"))
         if day.weekday() == config.HOLIDAYS_WEEKDAY:
             out.append((datetime.combine(day, dtime(config.HOLIDAYS_HOUR, 0),
                                          tzinfo=TZ), "holidays"))
@@ -270,12 +275,12 @@ def catchup_and_log_next() -> None:
 
 
 def scheduler_loop() -> None:
-    log.info("планировщик (%s): очереди %s:00, курсы %s:00(+НБРБ), топливо %s:00, "
-             "праздники по дню %s", config.TIMEZONE,
-              "/".join(str(h).zfill(2) for h in config.QUEUE_HOURS),
-              "/".join(str(h).zfill(2) for h in config.RATES_HOURS),
-              "/".join(str(h).zfill(2) for h in config.FUEL_HOURS),
-              config.HOLIDAYS_WEEKDAY)
+    log.info("планировщик (%s): очереди %s, курсы %s:00(+НБРБ), "
+             "топливо пн раз в 2 нед. в %s:00, праздники по дню %s",
+             config.TIMEZONE,
+             "/".join(str(h).zfill(2) for h in config.QUEUE_HOURS),
+             "/".join(str(h).zfill(2) for h in config.RATES_HOURS),
+             config.FUEL_HOUR, config.HOLIDAYS_WEEKDAY)
     while True:
         catchup_and_log_next()
         target, _ = next_slot(minsk_now())
@@ -287,12 +292,12 @@ def scheduler_loop() -> None:
 HELP_TEXT = (
     "🤖 <b>Belgranica Queue Bot</b>\n\n"
     "📊 Очереди в зонах ожидания (mon.declarant.by) — "
-    f"{', '.join(str(h) + ':00' for h in config.QUEUE_HOURS)} (Минск)\n"
+    f"{', '.join(str(h).zfill(2) + ':00' for h in config.QUEUE_HOURS)} (Минск)\n"
     "💱 Злотый EUR/USD, кросс-курс, биткойн, золото — "
     f"{', '.join(str(h) + ':00' for h in config.RATES_HOURS)} (Минск), "
     "затем курсы НБРБ\n"
-    "⛽ Топливо (РБ и соседи) — "
-    f"{', '.join(str(h) + ':00' for h in config.FUEL_HOURS)} (Минск)\n"
+    "⛽ Топливо (РБ и соседи) — раз в 2 недели, по понедельникам в "
+    f"{str(config.FUEL_HOUR).zfill(2)}:00 (Минск)\n"
     "🛒 Выходные/праздники магазинов Польши — по средам\n\n"
     "Команды:\n/now — очереди сейчас\n/kursy — курсы (PL+НБРБ) сейчас\n"
     "/paliwo — топливо сейчас\n/kalendarz — выходные Польши сейчас\n"

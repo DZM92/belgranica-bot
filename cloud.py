@@ -15,6 +15,9 @@ import bot
 BASE = Path(__file__).resolve().parent
 POLL_STATE = BASE / "poll_state.json"
 DUE_WINDOW = 5400  # секунд: слот считается актуальным 90 мин после наступления
+# Для топлива/праздников окно меньше (55 мин), чтобы следующий cron-запуск
+# (через ~65 мин) не опубликовал их повторно.
+DUE_WINDOWS = {"queue": 5400, "rates": 5400, "fuel": 3300, "holidays": 3300}
 ALLOWED_UPD = '["message","edited_message"]'
 
 
@@ -35,7 +38,7 @@ def cmd_publish_due() -> int:
     due = []
     for t, kind in bot.slot_candidates(now, days_ahead=0):
         age = (now - t).total_seconds()
-        if 0 <= age <= DUE_WINDOW and kind not in due:
+        if 0 <= age <= DUE_WINDOWS.get(kind, DUE_WINDOW) and kind not in due:
             due.append(kind)
     if not due:
         print("нет наступивших слотов на", now.strftime("%d.%m %H:%M"))

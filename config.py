@@ -39,7 +39,8 @@ DATA_HEADERS = {
 # --- Расписание (по Минску) ---
 TIMEZONE = "Europe/Minsk"
 SEND_MINUTE = 0
-QUEUE_HOURS = (8, 20)         # инфографика очередей: 08:00 и 20:00
+QUEUE_HOURS = (6, 12, 18, 0)  # инфографика очередей: раз в 6 часов
+                              # 06:00/12:00 — светлая тема, 18:00/00:00 — тёмная
 RATES_HOURS = (15,)           # инфографика курсов: 15:00
 SEND_HOURS = QUEUE_HOURS      # совместимость
 
@@ -60,8 +61,12 @@ NBRB_RATES_URL = "https://api.nbrb.by/exrates/rates?periodicity=0"
 NBRB_PREV_URL = "https://api.nbrb.by/exrates/rates?ondate={date}&periodicity=0"
 NBRB_SOURCE = "nbrb.by"
 
-# --- Топливо (ежедневно 12:00) ---
-FUEL_HOURS = (12,)
+# --- Топливо (раз в 2 недели, понедельник 11:00) ---
+FUEL_WEEKDAY = 0              # 0=пн … 6=вс
+FUEL_HOUR = 11
+# Чётность ISO-недели: 0 = чётные недели (07.12.2026, 21.12.2026, ...),
+# 1 = нечётные. Смени на 1, если график должен сдвинуться на неделю.
+FUEL_WEEK_PARITY = 0
 KRAMBA_FUEL_URL = "https://kramba.by/ceny-na-toplivo"   # Беларусь: данные АЗС (BYN)
 FUEL_PL_URL = "https://www.e-petrol.pl/notowania/rynek-krajowy/ceny-stacje-paliw"  # PLN
 FUEL_LT_URL = "https://www.pigiausidegalai.lt/"         # EUR (LEA)
