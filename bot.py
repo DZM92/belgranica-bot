@@ -168,10 +168,21 @@ def send_rates(trigger: str = "schedule") -> str:
     return info
 
 
+def _fuel_fx():
+    """Курсы НБРБ (BYN за 1 ед.) для пересчёта топлива в EUR."""
+    try:
+        m = nbrb._map(requests.Session(), config.NBRB_RATES_URL)
+        return {"eur_byn": m.get("EUR"), "pln_byn": m.get("PLN"),
+                "rub_byn": m.get("RUB")}
+    except Exception as e:  # noqa: BLE001
+        log.warning("курсы для топлива недоступны: %r", e)
+        return None
+
+
 def send_fuel(trigger: str = "schedule") -> str:
     with send_lock:
         as_of = minsk_now()
-        data = fuel.fetch_fuel()
+        data = fuel.fetch_fuel(fx=_fuel_fx())
         png = fuel.build_image(data, as_of, config.WATERMARK_TEXT, data["src"])
         caption = fuel.build_text(data, as_of, data["src"]) \
             + f"\n\n{config.WATERMARK_TEXT}"

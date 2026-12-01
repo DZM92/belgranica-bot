@@ -62,8 +62,14 @@ NBRB_SOURCE = "nbrb.by"
 
 # --- Топливо (ежедневно 12:00) ---
 FUEL_HOURS = (12,)
-KRAMBA_FUEL_URL = "https://kramba.by/ceny-na-toplivo"   # РБ + соседи (АИ-95, BYN/л)
-FUEL_SOURCE = "данные АЗС · EUR по курсу НБРБ"
+KRAMBA_FUEL_URL = "https://kramba.by/ceny-na-toplivo"   # Беларусь: данные АЗС (BYN)
+FUEL_PL_URL = "https://www.e-petrol.pl/notowania/rynek-krajowy/ceny-stacje-paliw"  # PLN
+FUEL_LT_URL = "https://www.pigiausidegalai.lt/"         # EUR (LEA)
+FUEL_LV_URL = "https://www.auto-abc.lv/degvielas-cenas"  # EUR
+FUEL_RU_URL = "https://www.petrolplus.ru/fuelindex/"    # RUB
+FUEL_SOURCE = ("Польша: e-petrol.pl · Литва: pigiausidegalai.lt (LEA) · "
+               "Латвия: auto-abc.lv · Россия: petrolplus.ru · "
+               "Беларусь: kramba.by · EUR: НБРБ/NBP")
 
 # --- Праздники/выходные Польши (среда) ---
 HOLIDAYS_WEEKDAY = 2        # 0=пн … 2=ср
