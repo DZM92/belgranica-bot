@@ -1,0 +1,5 @@
+# Зависимости бота «Belgranica Queue Bot» — версии зафиксированы
+# (проверены локально; GitHub Actions поставит ровно эти).
+requests==2.34.2
+Pillow==13.0.0
+tzdata==2026.6

@@ -1,0 +1,15 @@
+# локальные секреты и состояние
+secrets_local.py
+state.json
+poll_state.json
+bot.log*
+
+# артефакты
+__pycache__/
+*.pyc
+preview*.png
+reports/
+
+# временные dev-скрипты
+_*.py
+lint_fix.py
