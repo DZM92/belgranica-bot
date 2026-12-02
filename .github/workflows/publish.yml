@@ -42,11 +42,7 @@ jobs:
             python cloud.py publish-due
           fi
       - name: save published slots
-        run: |
-          git config user.name "belgranica-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add -f publish_state.json
-          if ! git diff --cached --quiet; then
-            git commit -m "published slots [skip ci]"
-            git push
-          fi
+        if: always()
+        env:
+          BELGRANICA_BOT_TOKEN: ${{ secrets.BELGRANICA_BOT_TOKEN }}
+        run: python cloud.py commit-state
